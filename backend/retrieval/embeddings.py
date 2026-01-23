@@ -54,7 +54,7 @@ class EmbeddingsService:
             if (i + 1) % 10 == 0:
                 print(f"  Embedded {i + 1}/{len(texts)} chunks...")
             
-            # Small delay for Gemini to avoid rate limits
+            # delay for Gemini to avoid rate limits
             if self.provider == "gemini":
                 time.sleep(0.1)
         

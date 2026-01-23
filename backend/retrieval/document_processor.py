@@ -31,7 +31,7 @@ class DocumentProcessor:
             # Get document
             document = Document.objects.get(id=document_id)
             
-            # Parse document to extract text
+            # extract text
             file_path = document.file.path
             text = DocumentParser.parse_document(file_path, document.file_type)
             
@@ -68,27 +68,27 @@ class DocumentProcessor:
             
             print(f"Processing {len(chunks)} chunks...")
             
-            # Prepare data for embedding
+            # Preparing data 
             chunk_texts = [chunk_data['text'] for chunk_data in chunks]
             
             # Generate embeddings
             print("Generating embeddings...")
             embeddings = self.embeddings.embed_batch(chunk_texts)
             
-            # Create chunk records and prepare for vector store
+            # Creating chunk records and prepare for vector store
             created_chunks = []
             chunk_ids = []
             chunk_metadatas = []
             
             for i, chunk_data in enumerate(chunks):
-                # Extract additional metadata
+                # Extracting additional metadata
                 full_metadata = MetadataExtractor.extract_metadata(
                     chunk_data['text'],
                     document
                 )
                 full_metadata.update(chunk_data['metadata'])
                 
-                # Create unique embedding ID
+                # Createing unique embedding ID
                 embedding_id = f"doc{document.id}_chunk{i}_{uuid.uuid4().hex[:8]}"
                 
                 # Save chunk to database

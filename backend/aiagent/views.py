@@ -50,10 +50,10 @@ ASSISTANT:"""
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # TEMP user (auth later)
+        # temp user (auth later)
         user = User.objects.first()
 
-        # 1️⃣ Get or create conversation
+        # 1️ Get or create conversation
         try:
             conversation = ConversationService.get_or_create_conversation(
                 user=user,
@@ -65,23 +65,23 @@ ASSISTANT:"""
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # 2️⃣ Save user message
+        # 2️ Save user message
         ConversationService.save_message(
             conversation=conversation,
             role="user",
             content={"text": user_message}
         )
 
-        # 3️⃣ Fetch short-term memory (last 5 messages)
+        # 3️ Fetching short-term memory (last-5 messages)
         recent_messages = ConversationService.get_recent_messages(
             conversation=conversation,
             limit=5
         )
 
-        # 4️⃣ Fetch long-term memory (key–value → summary)
+        # 4️ fetching long-term memory (key–value → summary)
         long_term_memory = ConversationMemoryService.build_summary(conversation)
 
-        # 4.5️⃣ NEW: Fetch RAG context (if documents available)
+        # 4.5️ new: Fetch RAG context (if documents available)
         rag_context = None
         sources = []
         
@@ -105,26 +105,26 @@ ASSISTANT:"""
                         rag_context += f"\n[Source {i}: {chunk.get('source_document', 'Unknown')}]\n"
                         rag_context += f"{chunk['text']}\n"
                         
-                        # Track sources for citation
+                        # Track sources for later
                         sources.append({
                             'source': chunk.get('source_document', 'Unknown'),
                             'topic': chunk.get('metadata', {}).get('topic', 'general')
                         })
                     
-                    print(f"✅ RAG: Retrieved {len(retrieved_chunks)} relevant chunks")
+                    print(f" rAG: Retrieved {len(retrieved_chunks)} relevant chunks")
                 else:
-                    print("⚠️  RAG: No relevant chunks found")
+                    print("  rAG: No relevant chunks found")
             except Exception as e:
-                print(f"❌ RAG Error: {e}")
-                # Continue without RAG if error occurs
+                print(f" RAG Error: {e}")
+                # Continue without rag if error occurs
 
-        # 5️⃣ Build final prompt (NOW with 3 contexts: long-term + RAG + short-term)
+        # 5️⃣ Building final prompt (NOW with 3 contexts: long-term + RAG + short-term)
         prompt = "You are a helpful AI assistant.\n\n"
 
         if long_term_memory:
             prompt += f"LONG-TERM CONTEXT:\n{long_term_memory}\n\n"
 
-        # ADD RAG CONTEXT HERE
+        # adding rag context
         if rag_context:
             prompt += f"{rag_context}\n"
             prompt += "Use the above documents to answer accurately. Cite sources when relevant.\n\n"
@@ -135,8 +135,8 @@ ASSISTANT:"""
 
         prompt += "ASSISTANT:"
 
-         # 6️⃣ calling model after saving user msg (MAIN LLM CALL with RAG context)
-        # Use configured LLM provider
+         # 6️ calling model after saving user msg (MAIN LLM CALL with RAG context)
+    
         if settings.LLM_PROVIDER == "ollama":
             service = OllamaService(model=settings.OLLAMA_MODEL)
         elif settings.LLM_PROVIDER == "gemini":
@@ -145,18 +145,18 @@ ASSISTANT:"""
             service = GeminiService()  # Default
         
         reply = service.get_response(prompt)
-                #we can change the service here to OpenAI if needed
+        #we can change the service here to OpenAI if needed
         #service = OpenAIService()
         #reply = service.get_response(user_message)
 
-        # 7️⃣ Save assistant reply
+        # 7️ Save assistant reply
         ConversationService.save_message(
             conversation=conversation,
             role="assistant",
             content={"text": reply}
         )
 
-        # 8️⃣ Memory extraction (3rd LLM call - COMMENTED FOR TESTING)
+        # 8️ Memory extraction (3rd LLM call - COMMENTED FOR TESTING)
         # memory_result = MemoryExtractionService.extract(user_message)
         # 
         # if memory_result.get("s") == 1:

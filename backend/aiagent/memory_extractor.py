@@ -19,7 +19,7 @@ You MUST respond with VALID JSON only.
 Do NOT include markdown or explanations.
 """
 
-        # Use configured LLM provider
+        # can change llm
         if settings.LLM_PROVIDER == "ollama":
             service = OllamaService(model=settings.OLLAMA_MODEL)
         elif settings.LLM_PROVIDER == "gemini":
@@ -31,7 +31,7 @@ Do NOT include markdown or explanations.
 
         print("RAW MEMORY LLM OUTPUT:", raw)
 
-        # 🔥 Strip markdown code fences if present
+        #Strip markdown code fences if present
         cleaned = re.sub(r"^```json|```$", "", raw.strip(), flags=re.MULTILINE).strip()
 
         try:

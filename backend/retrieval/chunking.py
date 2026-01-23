@@ -30,10 +30,10 @@ class TextChunker:
         if not text or not text.strip():
             return []
         
-        # First, try to split by semantic markers
+        # split by semantic markers
         semantic_chunks = self._split_by_semantics(text)
         
-        # Then, ensure chunks are within size limits
+        # ensure chunks are within size limits
         final_chunks = []
         for chunk in semantic_chunks:
             if self._estimate_tokens(chunk) > self.chunk_size:
@@ -46,7 +46,7 @@ class TextChunker:
         # Add overlap between chunks
         overlapped_chunks = self._add_overlap(final_chunks)
         
-        # Format with metadata
+        # Format with 
         result = []
         for i, chunk_text in enumerate(overlapped_chunks):
             chunk_metadata = metadata.copy() if metadata else {}
@@ -64,7 +64,7 @@ class TextChunker:
         """
         Split by mathematical semantic markers
         """
-        # Common patterns in math documents
+        # Common patterns in docs
         patterns = [
             r'\n\s*(?:Theorem|THEOREM|Definition|DEFINITION|Lemma|LEMMA|Proof|PROOF|Example|EXAMPLE|Corollary|COROLLARY)',
             r'\n\s*\d+\.\d+',  # Section numbers like 2.1
@@ -72,7 +72,7 @@ class TextChunker:
             r'\n\s*Section \d+',
         ]
         
-        # Try to split by these patterns
+        # split by patterns
         for pattern in patterns:
             parts = re.split(pattern, text)
             if len(parts) > 1:
@@ -88,7 +88,7 @@ class TextChunker:
                     chunks.append(text[start:])
                 return [c.strip() for c in chunks if c.strip()]
         
-        # If no semantic splits found, fall back to paragraph splitting
+        # if no splits found, fall back to paragraph splitting
         return self._split_by_paragraphs(text)
     
     def _split_by_paragraphs(self, text):
@@ -105,7 +105,7 @@ class TextChunker:
             if not para:
                 continue
             
-            # Check if adding this paragraph exceeds chunk size
+            # Checking if adding this paragraph exceeds chunk size
             if self._estimate_tokens(current_chunk + " " + para) > self.chunk_size:
                 if current_chunk:
                     chunks.append(current_chunk.strip())
@@ -147,7 +147,7 @@ class TextChunker:
         """
         if not text:
             return 0
-        # Simple word count as proxy for tokens
+        # Simple word count  for tokens
         return len(text.split())
     
     def _detect_chunk_type(self, text):
