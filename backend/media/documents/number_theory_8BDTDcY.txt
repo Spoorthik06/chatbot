@@ -1,0 +1,119 @@
+Number Theory and Discrete Mathematics
+
+Chapter 1: Divisibility and Primes
+
+Definition 1.1: Divisibility
+An integer a divides an integer b (written a | b) if there exists an integer k such that b = ak.
+
+Theorem 1.2: Division Algorithm
+For any integers a and b with b > 0, there exist unique integers q and r such that:
+a = bq + r, where 0 ≤ r < b
+
+Here q is called the quotient and r is the remainder.
+
+Definition 1.3: Greatest Common Divisor (GCD)
+The greatest common divisor of integers a and b, denoted gcd(a, b), is the largest positive integer that divides both a and b.
+
+Theorem 1.4: Euclidean Algorithm
+To find gcd(a, b) where a ≥ b > 0:
+1. Apply division algorithm: a = bq₁ + r₁
+2. Then gcd(a, b) = gcd(b, r₁)
+3. Repeat until remainder is 0
+
+Example 1.5: Computing GCD
+Find gcd(252, 105).
+
+Solution:
+252 = 105(2) + 42
+105 = 42(2) + 21
+42 = 21(2) + 0
+
+Therefore, gcd(252, 105) = 21.
+
+Theorem 1.6: Bézout's Identity
+If d = gcd(a, b), then there exist integers x and y such that:
+ax + by = d
+
+Definition 1.7: Prime Number
+An integer p > 1 is prime if its only positive divisors are 1 and p.
+
+Theorem 1.8: Fundamental Theorem of Arithmetic
+Every integer n > 1 can be written uniquely (up to order) as a product of prime numbers:
+n = p₁^a₁ · p₂^a₂ · ... · pₖ^aₖ
+
+where p₁ < p₂ < ... < pₖ are primes and aᵢ > 0.
+
+Theorem 1.9: Infinitude of Primes
+There are infinitely many prime numbers.
+
+Proof (Euclid): Suppose there are finitely many primes p₁, p₂, ..., pₙ.
+Consider N = p₁p₂...pₙ + 1.
+N is not divisible by any pᵢ (remainder is 1).
+So either N is prime, or N has a prime factor not in our list.
+This contradicts the assumption, so there must be infinitely many primes.
+
+Chapter 2: Modular Arithmetic
+
+Definition 2.1: Congruence
+We say a is congruent to b modulo m, written a ≡ b (mod m), if m | (a - b).
+
+Theorem 2.2: Properties of Congruences
+If a ≡ b (mod m) and c ≡ d (mod m), then:
+1. a + c ≡ b + d (mod m)
+2. ac ≡ bd (mod m)
+3. a^n ≡ b^n (mod m) for any positive integer n
+
+Theorem 2.3: Fermat's Little Theorem
+If p is prime and a is not divisible by p, then:
+a^(p-1) ≡ 1 (mod p)
+
+Example 2.4: Using Fermat's Little Theorem
+Find 7^100 (mod 11).
+
+Solution: Since 11 is prime and gcd(7, 11) = 1:
+7^10 ≡ 1 (mod 11)
+Therefore, 7^100 = (7^10)^10 ≡ 1^10 = 1 (mod 11)
+
+Theorem 2.5: Euler's Theorem
+If gcd(a, m) = 1, then:
+a^φ(m) ≡ 1 (mod m)
+
+where φ(m) is Euler's totient function.
+
+Definition 2.6: Euler's Totient Function
+φ(n) is the number of positive integers up to n that are relatively prime to n.
+
+Theorem 2.7: Chinese Remainder Theorem
+Let m₁, m₂, ..., mₖ be pairwise coprime positive integers, and let a₁, a₂, ..., aₖ be any integers. Then there exists a unique solution modulo M = m₁m₂...mₖ to the system:
+x ≡ a₁ (mod m₁)
+x ≡ a₂ (mod m₂)
+...
+x ≡ aₖ (mod mₖ)
+
+Chapter 3: Combinatorics
+
+Definition 3.1: Permutations
+The number of ways to arrange n distinct objects is n! = n(n-1)(n-2)...2·1.
+
+Definition 3.2: Combinations
+The number of ways to choose k objects from n distinct objects (order doesn't matter) is:
+C(n, k) = n! / (k!(n-k)!)
+
+Also written as (n choose k).
+
+Theorem 3.3: Binomial Theorem
+For any real numbers x and y and non-negative integer n:
+(x + y)^n = Σ[k=0 to n] C(n,k) x^(n-k) y^k
+
+Example 3.4: Pascal's Triangle Identity
+C(n, k) = C(n-1, k-1) + C(n-1, k)
+
+Proof: Consider choosing k elements from n elements. Either the first element is chosen (C(n-1, k-1) ways to choose the rest) or it's not (C(n-1, k) ways to choose k from the remaining n-1).
+
+Theorem 3.5: Pigeonhole Principle
+If n items are placed into m containers and n > m, then at least one container must contain more than one item.
+
+Example 3.6: Application of Pigeonhole Principle
+In any group of 13 people, at least 2 must have birthdays in the same month.
+
+Proof: 13 people (pigeons), 12 months (pigeonholes), so by the pigeonhole principle, at least one month contains at least 2 birthdays.
