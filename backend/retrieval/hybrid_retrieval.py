@@ -80,6 +80,7 @@ class HybridRetrieval:
         try:
             # Generate hypothetical answer
             hypothetical_answer = self.hyde_generator.generate_hypothetical_answer(query)
+            self.last_hypothesis = hypothetical_answer  # ← store for display
             print(f"   Generated hypothesis: {hypothetical_answer[:100]}...")
             
             # Embed hypothetical answer

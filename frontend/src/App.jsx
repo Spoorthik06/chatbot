@@ -1,4 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import './App.css';
 
 const API_BASE_URL = 'http://localhost:8000/api';
@@ -10,6 +14,7 @@ function App() {
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [modelError, setModelError] = useState(null);
   const messagesEndRef = useRef(null);
 
   // Fetch conversations on mount
@@ -88,24 +93,35 @@ function App() {
 
       if (response.ok) {
         const data = await response.json();
-        
+        setModelError(null); // clear any previous error
+
         // Update conversation ID if new conversation
         if (!currentConversationId) {
           setCurrentConversationId(data.conversation_id);
           fetchConversations(); // Refresh conversation list
         }
 
-        // Add bot response
-        const assistantMessage = {
-          role: 'assistant',
-          content: { text: data.reply },
-          created_at: new Date().toISOString()
-        };
-        setMessages(prev => [...prev, assistantMessage]);
+        // Check if reply contains an error from the model
+        const replyText = data.reply || '';
+        if (replyText.toLowerCase().startsWith('error communicating')) {
+          setModelError('⚠️ Model not working');
+          setMessages(prev => prev.slice(0, -1)); // remove optimistic msg
+        } else {
+          // Add bot response
+          const assistantMessage = {
+            role: 'assistant',
+            content: { text: replyText },
+            created_at: new Date().toISOString()
+          };
+          setMessages(prev => [...prev, assistantMessage]);
+        }
+      } else {
+        setModelError('⚠️ Model not working. Server returned an error.');
+        setMessages(prev => prev.slice(0, -1));
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      // Remove optimistic message on error
+      setModelError('⚠️ Model not working. Could not connect to server.');
       setMessages(prev => prev.slice(0, -1));
     } finally {
       setIsLoading(false);
@@ -264,7 +280,16 @@ function App() {
                   </div>
                   <div className="message-content">
                     <div className="message-text">
-                      {msg.content.text}
+                      {msg.role === 'assistant' ? (
+                        <ReactMarkdown
+                          remarkPlugins={[remarkMath]}
+                          rehypePlugins={[rehypeKatex]}
+                        >
+                          {msg.content.text}
+                        </ReactMarkdown>
+                      ) : (
+                        msg.content.text
+                      )}
                     </div>
                     <span className="message-time">
                       {formatTime(msg.created_at)}
@@ -288,6 +313,14 @@ function App() {
             </div>
           )}
         </div>
+
+        {/* Error Banner */}
+        {modelError && (
+          <div className="error-banner">
+            <span>{modelError}</span>
+            <button className="error-close" onClick={() => setModelError(null)}>✕</button>
+          </div>
+        )}
 
         {/* Input Area */}
         <div className="input-container">

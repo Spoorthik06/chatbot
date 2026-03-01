@@ -81,59 +81,35 @@ ASSISTANT:"""
         # 4️ fetching long-term memory (key–value → summary)
         long_term_memory = ConversationMemoryService.build_summary(conversation)
 
-        # 4.5️ new: Fetch RAG context (if documents available)
+        # 4.5️⃣ RAG retrieval (DISABLED - paste HyDE context manually for demo)
         rag_context = None
         sources = []
-        
-        # Check if user has processed documents
-        user_has_docs = Document.objects.filter(user=user, processed=True).exists()
-        
-        if user_has_docs:
-            try:
-                print(f"📚 RAG: Retrieving context for query: {user_message[:50]}...")
-                retrieval = HybridRetrieval()
-                retrieved_chunks = retrieval.retrieve_with_metadata(
-                    query=user_message,
-                    n_results=3,
-                    use_hyde=True
-                )
-                
-                if retrieved_chunks:
-                    # Format RAG context
-                    rag_context = "RELEVANT DOCUMENTS:\n"
-                    for i, chunk in enumerate(retrieved_chunks, 1):
-                        rag_context += f"\n[Source {i}: {chunk.get('source_document', 'Unknown')}]\n"
-                        rag_context += f"{chunk['text']}\n"
-                        
-                        # Track sources for later
-                        sources.append({
-                            'source': chunk.get('source_document', 'Unknown'),
-                            'topic': chunk.get('metadata', {}).get('topic', 'general')
-                        })
-                    
-                    print(f" rAG: Retrieved {len(retrieved_chunks)} relevant chunks")
-                else:
-                    print("  rAG: No relevant chunks found")
-            except Exception as e:
-                print(f" RAG Error: {e}")
-                # Continue without rag if error occurs
+        # To enable RAG: uncomment the block below and fix embedding provider
+        # user_has_docs = Document.objects.filter(user=user, processed=True).exists()
+        # if user_has_docs:
+        #     try:
+        #         retrieval = HybridRetrieval()
+        #         retrieved_chunks = retrieval.retrieve_with_metadata(query=user_message, n_results=3)
+        #         if retrieved_chunks:
+        #             rag_context = "RELEVANT DOCUMENTS:\n"
+        #             for i, chunk in enumerate(retrieved_chunks, 1):
+        #                 rag_context += f"\n[Source {i}: {chunk.get('source_document', 'Unknown')}]\n"
+        #                 rag_context += f"{chunk['text']}\n"
+        #                 sources.append({'source': chunk.get('source_document', 'Unknown'), 'topic': chunk.get('metadata', {}).get('topic', 'general')})
+        #     except Exception as e:
+        #         print(f"RAG Error: {e}")
 
-        # 5️⃣ Building final prompt (NOW with 3 contexts: long-term + RAG + short-term)
-        prompt = "You are a helpful AI assistant.\n\n"
+        # 5️⃣ Build prompt
+        prompt = "You are a helpful assistant. Answer the user's question directly and concisely.\n\n"
 
         if long_term_memory:
-            prompt += f"LONG-TERM CONTEXT:\n{long_term_memory}\n\n"
+            prompt += f"Context about the user: {long_term_memory}\n\n"
 
-        # adding rag context
         if rag_context:
-            prompt += f"{rag_context}\n"
-            prompt += "Use the above documents to answer accurately. Cite sources when relevant.\n\n"
+            prompt += f"{rag_context}\nUse the above context to answer accurately.\n\n"
 
-        prompt += "RECENT CONVERSATION:\n"
-        for msg in recent_messages:
-            prompt += f"{msg.role.upper()}: {msg.content.get('text', '')}\n"
-
-        prompt += "ASSISTANT:"
+        # Add last user message only (tinyllama gets confused with long history)
+        prompt += f"User: {user_message}\nAssistant:"
 
          # 6️ calling model after saving user msg (MAIN LLM CALL with RAG context)
     
