@@ -362,10 +362,14 @@
 }
 
 @keyframes typing {
-  0%, 60%, 100% {
+
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.5;
   }
+
   30% {
     transform: translateY(-10px);
     opacity: 1;
@@ -544,9 +548,17 @@
   line-height: 1.3;
 }
 
-.message-text h1 { font-size: 1.2rem; }
-.message-text h2 { font-size: 1.1rem; }
-.message-text h3 { font-size: 1rem; }
+.message-text h1 {
+  font-size: 1.2rem;
+}
+
+.message-text h2 {
+  font-size: 1.1rem;
+}
+
+.message-text h3 {
+  font-size: 1rem;
+}
 
 .message-text ul,
 .message-text ol {
@@ -597,4 +609,258 @@
   padding-left: var(--spacing-md);
   margin: 0.5em 0;
   color: var(--text-secondary);
+}
+
+/* ============ THINKING PANEL ============ */
+.thinking-panel {
+  margin-bottom: var(--spacing-sm);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgba(139, 92, 246, 0.04);
+}
+
+.thinking-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background var(--transition-base);
+}
+
+.thinking-toggle:hover {
+  background: rgba(139, 92, 246, 0.08);
+  color: var(--text-primary);
+}
+
+.thinking-toggle.expanded {
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+  color: var(--text-primary);
+}
+
+.thinking-spinner {
+  font-size: 1rem;
+  animation: thinking-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes thinking-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+}
+
+.thinking-label {
+  flex: 1;
+  font-style: italic;
+}
+
+.thinking-chevron {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Steps container */
+.thinking-steps {
+  padding: var(--spacing-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Loading state inside the steps panel */
+.thinking-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.thinking-dot-row {
+  display: flex;
+  gap: 6px;
+}
+
+.thinking-dot-row span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-purple);
+  animation: typing 1.4s infinite;
+}
+
+.thinking-dot-row span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinking-dot-row span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Individual step */
+.thinking-step {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.step-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  text-align: left;
+  border-radius: var(--radius-md);
+  transition: background var(--transition-base);
+}
+
+.step-header:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+}
+
+.step-header.open {
+  background: rgba(139, 92, 246, 0.1);
+  color: var(--text-primary);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.step-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.step-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.step-label {
+  font-weight: 600;
+  color: inherit;
+  font-size: 0.83rem;
+}
+
+.step-sublabel {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.step-badge {
+  font-size: 0.7rem;
+  background: rgba(139, 92, 246, 0.2);
+  color: #c4b5fd;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.step-chevron {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+/* Expanded detail area */
+.step-detail {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.hypothesis-box {
+  margin-bottom: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: rgba(6, 182, 212, 0.07);
+  border-left: 3px solid var(--accent-cyan);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.hypothesis-box pre {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.77rem;
+  color: #a5f3fc;
+  font-family: inherit;
+}
+
+.step-chunks {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: 'Courier New', monospace;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── Animated step rows (while thinking) ── */
+.thinking-step-anim {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-md);
+  transition: background 0.3s;
+}
+
+.thinking-step-anim.step-running {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.thinking-step-anim.step-done {
+  opacity: 0.75;
+}
+
+.thinking-step-anim.step-waiting {
+  opacity: 0.35;
+}
+
+.step-status-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+  width: 20px;
+  text-align: center;
+}
+
+.step-spin {
+  display: inline-block;
+  animation: spin 1.2s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }

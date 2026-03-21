@@ -1,0 +1,107 @@
+Linear Algebra Essentials
+
+Chapter 1: Vectors and Vector Spaces
+
+Definition 1.1: Vector Space
+A vector space V over a field F is a set equipped with two operations:
+1. Vector addition: V × V → V
+2. Scalar multiplication: F × V → V
+
+satisfying the following axioms for all u, v, w ∈ V and a, b ∈ F:
+- Commutativity: u + v = v + u
+- Associativity: (u + v) + w = u + (v + w)
+- Identity: There exists 0 ∈ V such that v + 0 = v
+- Inverse: For each v, there exists -v such that v + (-v) = 0
+- Distributivity: a(u + v) = au + av and (a + b)v = av + bv
+- Associativity of scalar multiplication: a(bv) = (ab)v
+- Identity: 1v = v
+
+Example 1.2: Common Vector Spaces
+1. ℝ^n: n-dimensional Euclidean space
+2. Polynomials of degree ≤ n
+3. Continuous functions on [a, b]
+4. Matrices of size m × n
+
+Definition 1.3: Linear Independence
+Vectors v₁, v₂, ..., vₙ are linearly independent if the only solution to:
+a₁v₁ + a₂v₂ + ... + aₙvₙ = 0
+is a₁ = a₂ = ... = aₙ = 0.
+
+Theorem 1.4: Basis and Dimension
+A basis for a vector space V is a linearly independent set that spans V. Every basis for V has the same number of elements, called the dimension of V, denoted dim(V).
+
+Chapter 2: Matrices and Linear Transformations
+
+Definition 2.1: Matrix Multiplication
+If A is an m × n matrix and B is an n × p matrix, then AB is an m × p matrix where:
+(AB)ᵢⱼ = Σ[k=1 to n] aᵢₖbₖⱼ
+
+Theorem 2.2: Properties of Matrix Multiplication
+For matrices A, B, C (where multiplication is defined):
+1. Associativity: (AB)C = A(BC)
+2. Distributivity: A(B + C) = AB + AC
+3. NOT generally commutative: AB ≠ BA
+
+Definition 2.3: Determinant
+The determinant of a 2×2 matrix is:
+|a  b|
+|c  d| = ad - bc
+
+For larger matrices, det(A) can be computed using cofactor expansion.
+
+Theorem 2.4: Properties of Determinants
+1. det(AB) = det(A)det(B)
+2. det(A^T) = det(A)
+3. If A is invertible, det(A⁻¹) = 1/det(A)
+4. det(A) = 0 if and only if A is singular
+
+Chapter 3: Eigenvalues and Eigenvectors
+
+Definition 3.1: Eigenvalue and Eigenvector
+Let A be an n × n matrix. A scalar λ is an eigenvalue of A if there exists a non-zero vector v such that:
+Av = λv
+
+The vector v is called an eigenvector corresponding to λ.
+
+Theorem 3.2: Characteristic Polynomial
+The eigenvalues of a matrix A are the roots of the characteristic polynomial:
+p(λ) = det(A - λI)
+
+Example 3.3: Finding Eigenvalues
+Find the eigenvalues of A = [3  1]
+                              [1  3]
+
+Solution: det(A - λI) = det([3-λ   1  ]) = (3-λ)² - 1 = λ² - 6λ + 8 = (λ-4)(λ-2)
+                          [1   3-λ]
+
+Therefore, eigenvalues are λ₁ = 4 and λ₂ = 2.
+
+Theorem 3.4: Diagonalization
+An n × n matrix A is diagonalizable if and only if it has n linearly independent eigenvectors. In this case, A = PDP⁻¹ where D is diagonal and P contains the eigenvectors.
+
+Theorem 3.5: Spectral Theorem
+Every real symmetric matrix is orthogonally diagonalizable. That is, if A = A^T, then A = QDQ^T where Q is orthogonal and D is diagonal.
+
+Proof sketch: Real symmetric matrices have real eigenvalues, and eigenvectors for distinct eigenvalues are orthogonal. Using Gram-Schmidt process on eigenspaces gives orthonormal eigenvectors.
+
+Chapter 4: Inner Products and Norms
+
+Definition 4.1: Inner Product
+An inner product on a vector space V is a function ⟨·,·⟩: V × V → ℝ satisfying:
+1. Symmetry: ⟨u, v⟩ = ⟨v, u⟩
+2. Linearity: ⟨au + bw, v⟩ = a⟨u, v⟩ + b⟨w, v⟩
+3. Positive definiteness: ⟨v, v⟩ ≥ 0 with equality iff v = 0
+
+Definition 4.2: Norm
+The norm induced by an inner product is:
+||v|| = √⟨v, v⟩
+
+Theorem 4.3: Cauchy-Schwarz Inequality
+For any vectors u, v in an inner product space:
+|⟨u, v⟩| ≤ ||u|| ||v||
+
+with equality if and only if u and v are linearly dependent.
+
+Theorem 4.4: Triangle Inequality
+For any vectors u, v:
+||u + v|| ≤ ||u|| + ||v||

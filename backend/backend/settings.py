@@ -159,7 +159,7 @@ LLM_PROVIDER = env("LLM_PROVIDER", default="ollama")
 EMBEDDING_PROVIDER = env("EMBEDDING_PROVIDER", default="ollama")
 
 # Ollama settings
-OLLAMA_MODEL = "phi3:mini"  # Demo step 2: hallucination. Switch .env LLM_PROVIDER=gemini for step 4
+OLLAMA_MODEL = "qwen2.5:7b"
 
 
 

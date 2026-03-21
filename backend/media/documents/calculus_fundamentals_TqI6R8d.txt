@@ -1,0 +1,92 @@
+Calculus Fundamentals
+
+Chapter 1: Limits and Continuity
+
+Definition 1.1: Limit of a Function
+Let f be a function defined on an open interval containing a, except possibly at a itself. We say that the limit of f(x) as x approaches a is L, written as:
+
+lim(x→a) f(x) = L
+
+if for every ε > 0, there exists a δ > 0 such that if 0 < |x - a| < δ, then |f(x) - L| < ε.
+
+Theorem 1.2: Limit Laws
+If lim(x→a) f(x) = L and lim(x→a) g(x) = M, then:
+1. Sum Rule: lim(x→a) [f(x) + g(x)] = L + M
+2. Product Rule: lim(x→a) [f(x) · g(x)] = L · M
+3. Quotient Rule: lim(x→a) [f(x) / g(x)] = L / M, provided M ≠ 0
+
+Definition 1.3: Continuity
+A function f is continuous at a point a if:
+1. f(a) is defined
+2. lim(x→a) f(x) exists
+3. lim(x→a) f(x) = f(a)
+
+Example 1.4: Testing Continuity
+Consider f(x) = (x² - 4)/(x - 2) for x ≠ 2.
+Is there a way to define f(2) to make f continuous at x = 2?
+
+Solution: We can rewrite f(x) = (x - 2)(x + 2)/(x - 2) = x + 2 for x ≠ 2.
+Thus lim(x→2) f(x) = 4, so defining f(2) = 4 makes f continuous.
+
+Chapter 2: Derivatives
+
+Definition 2.1: The Derivative
+The derivative of a function f at a point a is defined as:
+
+f'(a) = lim(h→0) [f(a + h) - f(a)] / h
+
+provided this limit exists.
+
+Theorem 2.2: Power Rule
+If f(x) = x^n where n is a positive integer, then f'(x) = nx^(n-1).
+
+Proof: Using the binomial theorem:
+f'(x) = lim(h→0) [(x + h)^n - x^n] / h
+= lim(h→0) [x^n + nx^(n-1)h + ... + h^n - x^n] / h
+= lim(h→0) [nx^(n-1) + ... + h^(n-1)]
+= nx^(n-1)
+
+Theorem 2.3: Chain Rule
+If g is differentiable at x and f is differentiable at g(x), then the composite function F(x) = f(g(x)) is differentiable at x, and:
+
+F'(x) = f'(g(x)) · g'(x)
+
+In Leibniz notation: dy/dx = (dy/du) · (du/dx)
+
+Example 2.4: Using the Chain Rule
+Find the derivative of h(x) = sin(x²).
+
+Solution: Let u = x², so h(x) = sin(u).
+Then h'(x) = cos(u) · 2x = 2x cos(x²)
+
+Chapter 3: Integration
+
+Definition 3.1: The Definite Integral
+Let f be a function defined on [a, b]. The definite integral of f from a to b is:
+
+∫[a to b] f(x) dx = lim(n→∞) Σ[i=1 to n] f(xi*) Δx
+
+where Δx = (b - a)/n and xi* is any point in the i-th subinterval.
+
+Theorem 3.2: Fundamental Theorem of Calculus (Part 1)
+If f is continuous on [a, b] and F(x) = ∫[a to x] f(t) dt, then F is differentiable on (a, b) and F'(x) = f(x).
+
+Theorem 3.3: Fundamental Theorem of Calculus (Part 2)
+If f is continuous on [a, b] and F is any antiderivative of f, then:
+
+∫[a to b] f(x) dx = F(b) - F(a)
+
+Example 3.4: Computing a Definite Integral
+Evaluate ∫[0 to π] sin(x) dx.
+
+Solution: An antiderivative of sin(x) is -cos(x), so:
+∫[0 to π] sin(x) dx = [-cos(x)]₀^π = -cos(π) - (-cos(0)) = -(-1) - (-1) = 2
+
+Theorem 3.5: Integration by Parts
+If u and v are differentiable functions, then:
+
+∫ u dv = uv - ∫ v du
+
+Proof: From the product rule: d/dx[uv] = u(dv/dx) + v(du/dx)
+Integrating both sides: uv = ∫ u(dv/dx)dx + ∫ v(du/dx)dx
+Rearranging: ∫ u dv = uv - ∫ v du

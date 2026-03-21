@@ -4,154 +4,223 @@ from rest_framework import status
 from django.contrib.auth.models import User
 from django.conf import settings
 
-from conversations.services import (
-    ConversationService,
-    ConversationMemoryService,
-)
-
+from conversations.services import ConversationService, ConversationMemoryService
 from aiagent.gemini import GeminiService
 from aiagent.ollama_service import OllamaService
-from aiagent.memory_extractor import MemoryExtractionService
 from documents.models import Document
 from retrieval.hybrid_retrieval import HybridRetrieval
-# from aiagent.openai import OpenAIService
+from retrieval.math_detector import MathQueryDetector
 
+
+# ─── Prompt constants ────────────────────────────────────────────────────────
+
+_MATH_RULES = """\
+MATH RULES — follow strictly:
+1. NEVER invent formulas or theorems. Only use what appears in DOCUMENTS below or \
+what you are 100% certain about.
+2. Show step-by-step reasoning for all computations.
+3. Cite [Source N] when using a result from a document.
+4. If uncertain, say so explicitly.
+
+"""
+
+_WORD_PROBLEM_COT = """\
+WORD PROBLEM — mandatory chain-of-thought:
+CRITICAL: Overtime/thresholds apply PER SHIFT (per day), NOT on total weekly hours.
+
+Step 1 — IDENTIFY: list every given quantity.
+Step 2 — PLAN: write the formula BEFORE calculating.
+Step 3 — COMPUTE PER DAY: calculate ONE day first, one operation per line.
+Step 4 — SCALE: multiply daily result by number of days.
+Step 5 — VERIFY: sanity-check the magnitude.
+Step 6 — ANSWER on its own line: ★ ANSWER: [value]
+
+"""
+
+
+def _format_rag_block(chunks: list[dict]) -> tuple[str, list[dict]]:
+    """
+    Build the RELEVANT DOCUMENTS block matching gsm8k_rag_response.json format.
+    Returns (context_string, sources_list).
+    """
+    if not chunks:
+        return "", []
+
+    lines = ["RELEVANT DOCUMENTS:\n"]
+    sources = []
+
+    for i, chunk in enumerate(chunks, 1):
+        doc   = chunk.get("source_document", "Unknown")
+        method = chunk.get("retrieval_method", "")
+        star  = " ★" if chunk.get("boosted") else ""
+        lines.append(f"\n[Source {i}: {doc} | {method}{star}]\n")
+        lines.append(chunk.get("text", "") + "\n")
+        sources.append({
+            "source":           doc,
+            "retrieval_method": method,
+            "boosted":          chunk.get("boosted", False),
+            "distance":         chunk.get("distance", 0),
+        })
+
+    return "".join(lines), sources
+
+
+def _build_prompt(
+    user_message: str,
+    recent_messages: list,
+    long_term_memory: str,
+    rag_context: str,
+    is_math: bool,
+    is_word_problem: bool,
+    topic: str,
+) -> str:
+    parts = ["You are a helpful, rigorous AI assistant.\n\n"]
+
+    if is_word_problem:
+        parts.append(_WORD_PROBLEM_COT)
+    elif is_math:
+        parts.append(f"MATH TOPIC: {topic.upper()}\n\n")
+        parts.append(_MATH_RULES)
+
+    if long_term_memory:
+        parts.append(f"CONTEXT ABOUT USER:\n{long_term_memory}\n\n")
+
+    if rag_context:
+        parts.append(rag_context)
+        parts.append("\nUse the above documents to answer accurately. Cite [Source N] for any result you use.\n\n")
+
+    if recent_messages:
+        parts.append("RECENT CONVERSATION:\n")
+        for msg in recent_messages:
+            role = "USER" if msg.role == "user" else "ASSISTANT"
+            parts.append(f"{role}: {msg.content.get('text', '')}\n")
+        parts.append("\n")
+
+    parts.append(f"User: {user_message}\nAssistant:")
+    return "".join(parts)
+
+
+# ─── View ────────────────────────────────────────────────────────────────────
 
 class ChatAPIView(APIView):
+
     def get(self, request):
-        print("GET working (calling Ollama)")
-
-        # Fake test data
-        user_message = "hi"
-        conversation_id = 2
-
-        # Use Ollama directly
-        service = OllamaService(model=settings.OLLAMA_MODEL)
-
-        prompt = f"""You are a helpful AI assistant.
-USER: {user_message}
-ASSISTANT:"""
-
-        reply = service.get_response(prompt)
-
         return Response({
-            "conversation_id": conversation_id,
-            "reply": reply
+            "status": "Chat API running",
+            "provider": settings.LLM_PROVIDER,
+            "model": settings.OLLAMA_MODEL,
         })
+
     def post(self, request):
-        print("post working")
+        print("\n" + "=" * 60)
+        print("[Chat] POST /api/chat/")
 
-        user_message = request.data.get("message")
+        # 1. Parse
+        user_message    = request.data.get("message", "").strip()
         conversation_id = request.data.get("conversation_id")
-        
+
         if not user_message:
-            return Response(
-                {"error": "Message is required"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"error": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # temp user (auth later)
         user = User.objects.first()
+        if not user:
+            return Response({"error": "No user found. Run createsuperuser."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-        # 1️ Get or create conversation
+        # 2. Conversation
         try:
             conversation = ConversationService.get_or_create_conversation(
-                user=user,
-                conversation_id=conversation_id
+                user=user, conversation_id=conversation_id
             )
         except ValueError as e:
-            return Response(
-                {"error": str(e)},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        # 2️ Save user message
-        ConversationService.save_message(
-            conversation=conversation,
-            role="user",
-            content={"text": user_message}
-        )
+        # 3. Save user message
+        ConversationService.save_message(conversation, role="user", content={"text": user_message})
 
-        # 3️ Fetching short-term memory (last-5 messages)
-        recent_messages = ConversationService.get_recent_messages(
-            conversation=conversation,
-            limit=5
-        )
-
-        # 4️ fetching long-term memory (key–value → summary)
+        # 4. Memory
+        recent_messages  = ConversationService.get_recent_messages(conversation, limit=5)
         long_term_memory = ConversationMemoryService.build_summary(conversation)
 
-        # 4.5️⃣ RAG retrieval (DISABLED - paste HyDE context manually for demo)
-        rag_context = None
-        sources = []
-        # To enable RAG: uncomment the block below and fix embedding provider
-        # user_has_docs = Document.objects.filter(user=user, processed=True).exists()
-        # if user_has_docs:
-        #     try:
-        #         retrieval = HybridRetrieval()
-        #         retrieved_chunks = retrieval.retrieve_with_metadata(query=user_message, n_results=3)
-        #         if retrieved_chunks:
-        #             rag_context = "RELEVANT DOCUMENTS:\n"
-        #             for i, chunk in enumerate(retrieved_chunks, 1):
-        #                 rag_context += f"\n[Source {i}: {chunk.get('source_document', 'Unknown')}]\n"
-        #                 rag_context += f"{chunk['text']}\n"
-        #                 sources.append({'source': chunk.get('source_document', 'Unknown'), 'topic': chunk.get('metadata', {}).get('topic', 'general')})
-        #     except Exception as e:
-        #         print(f"RAG Error: {e}")
+        # 5. Classify query
+        qmeta          = MathQueryDetector.get_query_metadata(user_message)
+        is_math        = qmeta["is_math"]
+        is_word        = qmeta["is_word_problem"]
+        topic          = qmeta["topic"]
+        qtype          = qmeta["query_type"]
+        print(f"[Chat] math={is_math} word_problem={is_word} topic={topic} type={qtype}")
 
-        # 5️⃣ Build prompt
-        prompt = "You are a helpful assistant. Answer the user's question directly and concisely.\n\n"
+        # 6. Standard → HyDE → Merge/Rerank
+        rag_context = ""
+        sources     = []
+        rag_trace   = None
+        has_docs    = Document.objects.filter(user=user, processed=True).exists()
 
-        if long_term_memory:
-            prompt += f"Context about the user: {long_term_memory}\n\n"
-
-        if rag_context:
-            prompt += f"{rag_context}\nUse the above context to answer accurately.\n\n"
-
-        # Add last user message only (tinyllama gets confused with long history)
-        prompt += f"User: {user_message}\nAssistant:"
-
-         # 6️ calling model after saving user msg (MAIN LLM CALL with RAG context)
-    
-        if settings.LLM_PROVIDER == "ollama":
-            service = OllamaService(model=settings.OLLAMA_MODEL)
-        elif settings.LLM_PROVIDER == "gemini":
-            service = GeminiService()
+        if has_docs:
+            try:
+                print("[Chat] Running HyDE hybrid retrieval…")
+                retriever = HybridRetrieval()
+                # retrieve_with_trace returns (enriched_chunks, trace_dict)
+                chunks, rag_trace = retriever.retrieve_with_trace(
+                    user_message, n_results=4, use_hyde=True
+                )
+                if chunks:
+                    rag_context, sources = _format_rag_block(chunks)
+                    boosted = sum(1 for c in chunks if c.get("boosted"))
+                    print(f"[Chat] {len(chunks)} chunks ({boosted} boosted)")
+            except Exception as e:
+                print(f"[Chat] RAG error (skipping): {e}")
         else:
-            service = GeminiService()  # Default
-        
-        reply = service.get_response(prompt)
-        #we can change the service here to OpenAI if needed
-        #service = OpenAIService()
-        #reply = service.get_response(user_message)
+            print("[Chat] No processed documents — RAG skipped")
 
-        # 7️ Save assistant reply
-        ConversationService.save_message(
-            conversation=conversation,
-            role="assistant",
-            content={"text": reply}
+        # 7. Build prompt
+        prompt = _build_prompt(
+            user_message=user_message,
+            recent_messages=recent_messages,
+            long_term_memory=long_term_memory,
+            rag_context=rag_context,
+            is_math=is_math,
+            is_word_problem=is_word,
+            topic=topic,
         )
+        print(f"[Chat] Prompt length: {len(prompt)} chars")
 
-        # 8️ Memory extraction (3rd LLM call - COMMENTED FOR TESTING)
-        # memory_result = MemoryExtractionService.extract(user_message)
-        # 
-        # if memory_result.get("s") == 1:
-        #     ConversationMemoryService.upsert_memory(
-        #         conversation=conversation,
-        #         memories=memory_result.get("m", [])
-        #     )
+        # 8. LLM call
+        try:
+            if settings.LLM_PROVIDER == "gemini":
+                service = GeminiService()
+            else:
+                service = OllamaService(model=settings.OLLAMA_MODEL)
+            reply = service.get_response(prompt)
+            print(f"[Chat] Reply: {len(reply)} chars")
+        except Exception as e:
+            print(f"[Chat] LLM error: {e}")
+            return Response({"error": f"LLM error: {str(e)}"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-        # Build response
-        response_data = {
+        # 9. Fill prompt into the trace
+        if rag_trace:
+            rag_trace["prompt_sent_to_llm"] = prompt
+
+        # 10. Save assistant reply + full RAG trace into Message.content
+        assistant_content = {"text": reply}
+        if rag_trace:
+            assistant_content["rag_trace"] = rag_trace
+
+        ConversationService.save_message(conversation, role="assistant", content=assistant_content)
+
+        # 10. Respond
+        resp = {
             "conversation_id": conversation.id,
-            "reply": reply
+            "reply":           reply,
+            "rag_used":        bool(rag_context),
+            "math_detected":   is_math,
+            "word_problem":    is_word,
+            "topic":           topic,
+            "query_type":      qtype,
         }
-        
-        # Add RAG metadata if used
-        if rag_context:
-            response_data["rag_used"] = True
-            response_data["sources"] = sources
-        else:
-            response_data["rag_used"] = False
+        if sources:
+            resp["sources"] = sources
+        if rag_trace:
+            resp["rag_trace"] = rag_trace
 
-        return Response(response_data, status=status.HTTP_200_OK)
+        print("=" * 60 + "\n")
+        return Response(resp, status=status.HTTP_200_OK)

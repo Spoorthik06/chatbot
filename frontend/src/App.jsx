@@ -57,7 +57,15 @@ function App() {
       const response = await fetch(`${API_BASE_URL}/conversations/${conversationId}/messages/`);
       if (response.ok) {
         const data = await response.json();
-        setMessages(data);
+        // Lift rag_trace out of content so ThinkingPanel can find it
+        const normalized = data.map(msg => ({
+          ...msg,
+          rag_trace: msg.rag_trace ?? msg.content?.rag_trace ?? null,
+          content: msg.content
+            ? { ...msg.content, rag_trace: undefined }
+            : msg.content,
+        }));
+        setMessages(normalized);
       }
     } catch (error) {
       console.error('Error fetching messages:', error);
@@ -70,63 +78,103 @@ function App() {
     const userMessage = inputMessage.trim();
     setInputMessage('');
     setIsLoading(true);
+    setModelError(null);
 
-    // Optimistically add user message
-    const tempUserMessage = {
+    // Add user message
+    setMessages(prev => [...prev, {
       role: 'user',
       content: { text: userMessage },
       created_at: new Date().toISOString()
+    }]);
+
+    // Add thinking placeholder — completedSteps holds real step data as they arrive
+    const thinkingId = Date.now();
+    setMessages(prev => [...prev, {
+      id: thinkingId,
+      role: 'assistant',
+      content: { text: '' },
+      isThinking: true,
+      completedSteps: [],   // grows as steps arrive
+      created_at: new Date().toISOString()
+    }]);
+
+    // helper: update the thinking placeholder's completedSteps
+    const addStep = (stepData) => {
+      setMessages(prev => prev.map(m =>
+        m.id === thinkingId
+          ? { ...m, completedSteps: [...(m.completedSteps || []), stepData] }
+          : m
+      ));
     };
-    setMessages(prev => [...prev, tempUserMessage]);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/chat/`, {
+      const response = await fetch(`${API_BASE_URL}/chat/stream/`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: userMessage,
-          conversation_id: currentConversationId
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userMessage, conversation_id: currentConversationId })
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        setModelError(null); // clear any previous error
+      if (!response.ok || !response.body) {
+        throw new Error(`HTTP ${response.status}`);
+      }
 
-        // Update conversation ID if new conversation
-        if (!currentConversationId) {
-          setCurrentConversationId(data.conversation_id);
-          fetchConversations(); // Refresh conversation list
-        }
+      const reader  = response.body.getReader();
+      const decoder = new TextDecoder();
+      let   buffer  = '';
 
-        // Check if reply contains an error from the model
-        const replyText = data.reply || '';
-        if (replyText.toLowerCase().startsWith('error communicating')) {
-          setModelError('⚠️ Model not working');
-          setMessages(prev => prev.slice(0, -1)); // remove optimistic msg
-        } else {
-          // Add bot response
-          const assistantMessage = {
-            role: 'assistant',
-            content: { text: replyText },
-            created_at: new Date().toISOString()
-          };
-          setMessages(prev => [...prev, assistantMessage]);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop(); // keep incomplete last line
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          let event;
+          try { event = JSON.parse(line.slice(6)); } catch { continue; }
+
+          if (event.type === 'step_done') {
+            addStep(event);    // ← step appears the moment it's done
+          }
+
+          if (event.type === 'reply') {
+            if (!currentConversationId) {
+              setCurrentConversationId(event.conversation_id);
+              fetchConversations();
+            }
+            // Replace thinking placeholder with final message
+            setMessages(prev => prev.map(m =>
+              m.id === thinkingId
+                ? {
+                    ...m,
+                    isThinking: false,
+                    content: { text: event.text },
+                    rag_trace: event.rag_trace || null,
+                    rag_used:  event.rag_used,
+                    math_detected: event.math_detected,
+                    word_problem: event.word_problem,
+                  }
+                : m
+            ));
+          }
+
+          if (event.type === 'error') {
+            setModelError(`⚠️ ${event.message}`);
+            setMessages(prev => prev.filter(m => m.id !== thinkingId));
+          }
         }
-      } else {
-        setModelError('⚠️ Model not working. Server returned an error.');
-        setMessages(prev => prev.slice(0, -1));
       }
     } catch (error) {
-      console.error('Error sending message:', error);
-      setModelError('⚠️ Model not working. Could not connect to server.');
-      setMessages(prev => prev.slice(0, -1));
+      console.error('Stream error:', error);
+      setModelError('⚠️ Could not connect to server.');
+      setMessages(prev => prev.filter(m => m.id !== thinkingId).slice(0, -1));
     } finally {
       setIsLoading(false);
     }
   };
+
 
   const startNewChat = () => {
     setCurrentConversationId(null);
@@ -171,6 +219,156 @@ function App() {
       sendMessage();
     }
   };
+
+  // ── ThinkingPanel: shows RAG pipeline steps like GPT's thinking ──
+  // Step progression timings (ms): Standard→HyDE→Merge→Prompt
+  // Step metadata (icons/labels/sublabels match what the backend emits)
+  const STEP_META = {
+    standard: { icon: '🔍', label: 'Standard Retrieval',  sublabel: 'Embed query → Search ChromaDB' },
+    hyde:     { icon: '💡', label: 'HyDE Retrieval',       sublabel: 'Generate hypothesis → Embed → Search' },
+    merge:    { icon: '⚡', label: 'Merge & Re-rank',       sublabel: 'Deduplicate + boost multi-hit chunks' },
+    prompt:   { icon: '📝', label: 'Prompt Built',          sublabel: 'Inject docs + CoT rules → call mistral-7b' },
+  };
+  const STEP_ORDER = ['standard', 'hyde', 'merge', 'prompt'];
+
+  const ThinkingPanel = ({ trace, isThinking, completedSteps = [] }) => {
+    const [expanded, setExpanded] = useState(true);
+    const [openStep, setOpenStep] = useState(null);
+
+    // Determine which step is currently running (next after all completed)
+    const completedIds = completedSteps.map(s => s.step);
+    const runningStep  = isThinking
+      ? STEP_ORDER.find(id => !completedIds.includes(id)) || null
+      : null;
+
+    if (!trace && !isThinking) return null;
+
+    // Build displayable steps from real trace (after answer arrives)
+    const traceSteps = trace ? [
+      {
+        id:      'standard',
+        count:   trace.standard_retrieval?.results_count ?? 0,
+        detail:  trace.standard_retrieval?.chunks?.map((c, i) =>
+                   `  [${i+1}] ${c.source}  dist: ${c.distance}`).join('\n') || '—',
+      },
+      {
+        id:         'hyde',
+        count:      trace.hyde_retrieval?.results_count ?? 0,
+        detail:     trace.hyde_retrieval?.chunks?.map((c, i) =>
+                      `  [${i+1}] ${c.source}  dist: ${c.distance}`).join('\n') || '—',
+      },
+      {
+        id:     'merge',
+        count:  trace.final_merged?.results_count ?? 0,
+        detail: trace.final_merged?.chunks?.map((c, i) => {
+                  const star = c.found_by === 'both' ? ' ★' : '';
+                  return `  [${i+1}] ${c.source}${star} — ${c.found_by}  dist: ${c.distance}`;
+                }).join('\n') || '—',
+      },
+      {
+        id:     'prompt',
+        count:  null,
+        detail: trace.prompt_sent_to_llm?.slice(0, 800) || '—',
+      },
+    ] : [];
+
+    // Shared expander row (used for both live steps and final trace steps)
+    const StepRow = ({ id, liveData, traceData, isRunning }) => {
+      const meta      = STEP_META[id];
+      const isOpen    = openStep === id;
+      const count     = liveData?.count ?? traceData?.count ?? null;
+      const detail    = liveData
+        ? liveData.chunks?.map((c, i) => `  [${i+1}] ${c.source}  dist: ${c.distance}`).join('\n')
+        : traceData?.detail || '';
+      const hypothesis = liveData?.hypothesis ?? traceData?.hypothesis ?? '';
+
+      return (
+        <div className="thinking-step">
+          <button
+            className={`step-header ${isOpen ? 'open' : ''} ${isRunning ? 'running' : ''}`}
+            onClick={() => !isRunning && setOpenStep(isOpen ? null : id)}
+          >
+            <span className="step-icon">
+              {isRunning ? <span className="step-spin">⚙️</span> : meta.icon}
+            </span>
+            <div className="step-meta">
+              <span className="step-label" style={{ color: isRunning ? '#c4b5fd' : undefined }}>
+                {meta.label}{isRunning ? '…' : ''}
+              </span>
+              <span className="step-sublabel">{meta.sublabel}</span>
+            </div>
+            {count !== null && <span className="step-badge">{count} chunks</span>}
+            {!isRunning && <span className="step-chevron">{isOpen ? '▲' : '▼'}</span>}
+          </button>
+
+          {isOpen && (
+            <div className="step-detail">
+              {hypothesis && (
+                <div className="hypothesis-box">
+                  <strong>📄 Generated Hypothesis:</strong>
+                  <pre>{hypothesis}</pre>
+                </div>
+              )}
+              <pre className="step-chunks">{detail || '—'}</pre>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const headerLabel = isThinking
+      ? (runningStep ? `${STEP_META[runningStep]?.label}…` : 'Finalizing…')
+      : `Thought for ${traceSteps.length} steps`;
+
+    return (
+      <div className="thinking-panel">
+        <button
+          className={`thinking-toggle ${expanded ? 'expanded' : ''}`}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <span className="thinking-spinner">{isThinking ? '⏳' : '🧠'}</span>
+          <span className="thinking-label">{headerLabel}</span>
+          <span className="thinking-chevron">{expanded ? '▲' : '▼'}</span>
+        </button>
+
+        {expanded && (
+          <div className="thinking-steps">
+            {isThinking ? (
+              /* ── Live: show completed steps + running step ── */
+              STEP_ORDER.map(id => {
+                const liveData  = completedSteps.find(s => s.step === id) || null;
+                const isDone    = completedIds.includes(id);
+                const isRunning = runningStep === id;
+                if (!isDone && !isRunning) return null; // not reached yet
+                return (
+                  <StepRow
+                    key={id}
+                    id={id}
+                    liveData={liveData}
+                    traceData={null}
+                    isRunning={isRunning}
+                  />
+                );
+              })
+            ) : (
+              /* ── Done: show all steps from trace ── */
+              traceSteps.map(ts => (
+                <StepRow
+                  key={ts.id}
+                  id={ts.id}
+                  liveData={null}
+                  traceData={ts}
+                  isRunning={false}
+                />
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+
 
   return (
     <div className="app">
@@ -271,44 +469,45 @@ function App() {
           ) : (
             <div className="messages-list">
               {messages.map((msg, index) => (
-                <div 
-                  key={index} 
+                <div
+                  key={index}
                   className={`message ${msg.role} fade-in`}
                 >
                   <div className="message-avatar">
                     {msg.role === 'user' ? '👤' : '🤖'}
                   </div>
                   <div className="message-content">
-                    <div className="message-text">
-                      {msg.role === 'assistant' ? (
-                        <ReactMarkdown
-                          remarkPlugins={[remarkMath]}
-                          rehypePlugins={[rehypeKatex]}
-                        >
-                          {msg.content.text}
-                        </ReactMarkdown>
-                      ) : (
-                        msg.content.text
-                      )}
-                    </div>
+                    {/* Thinking panel — only for assistant messages */}
+                    {msg.role === 'assistant' && (
+                      <ThinkingPanel
+                        trace={msg.rag_trace || msg.content?.rag_trace || null}
+                        isThinking={msg.isThinking || false}
+                        completedSteps={msg.completedSteps || []}
+                      />
+                    )}
+
+                    {/* Message text — hide while thinking */}
+                    {!msg.isThinking && (
+                      <div className="message-text">
+                        {msg.role === 'assistant' ? (
+                          <ReactMarkdown
+                            remarkPlugins={[remarkMath]}
+                            rehypePlugins={[rehypeKatex]}
+                          >
+                            {msg.content.text}
+                          </ReactMarkdown>
+                        ) : (
+                          msg.content.text
+                        )}
+                      </div>
+                    )}
                     <span className="message-time">
                       {formatTime(msg.created_at)}
                     </span>
                   </div>
                 </div>
               ))}
-              {isLoading && (
-                <div className="message assistant fade-in">
-                  <div className="message-avatar">🤖</div>
-                  <div className="message-content">
-                    <div className="typing-indicator">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
-                </div>
-              )}
+              {/* No separate isLoading block needed — thinking placeholder handles it */}
               <div ref={messagesEndRef} />
             </div>
           )}
