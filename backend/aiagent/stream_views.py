@@ -44,26 +44,43 @@ def _sse(event_dict: dict) -> str:
 
 
 def _enrich_chunks(raw_chunks: list) -> list:
-    """Add source_document from Postgres to raw ChromaDB chunks."""
+    """
+    Enrich raw ChromaDB chunks with full text + document title from Postgres.
+
+    Output schema matches HybridRetrieval._enrich() and _format_rag_block():
+      source_document  – document title (used by _format_rag_block)
+      text             – full chunk text  (used by _format_rag_block)
+      retrieval_method – found_by label  (used by _format_rag_block)
+      boosted          – True when found by both paths
+      text_preview     – first 200 chars  (used by frontend SSE events)
+      source           – alias of source_document (used by frontend SSE events)
+      distance, found_by, chunk_id – standard fields
+    """
     out = []
     for c in raw_chunks:
+        found_by = c.get("found_by", "")
         try:
             db = DocumentChunk.objects.get(embedding_id=c["chunk_id"])
-            out.append({
-                "chunk_id": c["chunk_id"],
-                "text_preview": (db.text_content or "")[:200],
-                "source": db.document.title,
-                "distance": round(c["distance"], 2),
-                "found_by": c.get("found_by", ""),
-            })
+            full_text = db.text_content or ""
+            title     = db.document.title
         except DocumentChunk.DoesNotExist:
-            out.append({
-                "chunk_id": c["chunk_id"],
-                "text_preview": (c.get("text", "") or "")[:200],
-                "source": "Unknown",
-                "distance": round(c["distance"], 2),
-                "found_by": c.get("found_by", ""),
-            })
+            full_text = c.get("text", "") or ""
+            title     = "Unknown"
+
+        out.append({
+            # ── Keys expected by _format_rag_block ──
+            "source_document":  title,
+            "text":             full_text,
+            "retrieval_method": found_by,
+            "boosted":          found_by == "both",
+            # ── Extra keys used by frontend SSE events ──
+            "text_preview":     full_text[:200],
+            "source":           title,           # convenience alias
+            # ── Standard fields ──
+            "chunk_id":         c["chunk_id"],
+            "distance":         round(c["distance"], 2),
+            "found_by":         found_by,
+        })
     return out
 
 
@@ -99,6 +116,7 @@ def pipeline_event_stream(user_message, conversation_id, user):
     Generator that yields SSE events as each pipeline step completes.
     Saves the final reply + rag_trace to the DB when done.
     """
+    print("In pipeline")
     embeddings   = EmbeddingsService()
     vector_store = VectorStore()
     hyde_gen     = HyDEGenerator()
@@ -120,6 +138,8 @@ def pipeline_event_stream(user_message, conversation_id, user):
     sources             = []
     rag_trace           = None
 
+    print("Has Docs: {}", has_docs)
+    
     if has_docs:
         try:
             # ── Step 1: Standard retrieval ──────────────────────────
@@ -132,6 +152,7 @@ def pipeline_event_stream(user_message, conversation_id, user):
                 print(f"[Stream] Standard error: {e}")
 
             std_enriched = _enrich_chunks(standard_chunks_raw)
+            print("Standard enriched: {}", std_enriched)
             yield _sse({
                 "type":   "step_done",
                 "step":   "standard",
@@ -146,10 +167,12 @@ def pipeline_event_stream(user_message, conversation_id, user):
                 emb2 = embeddings.embed_text(hypothesis)
                 results2 = vector_store.search(emb2, n_results=4)
                 hyde_chunks_raw = HybridRetrieval._parse_results(results2, "hyde")
+                print("HyDE chunks raw: {}", hyde_chunks_raw)
             except Exception as e:
                 print(f"[Stream] HyDE error: {e}")
 
             hyde_enriched = _enrich_chunks(hyde_chunks_raw)
+            print("HyDE enriched: {}", hyde_enriched)
             yield _sse({
                 "type":       "step_done",
                 "step":       "hyde",
@@ -164,6 +187,7 @@ def pipeline_event_stream(user_message, conversation_id, user):
                 standard_chunks_raw + hyde_chunks_raw, 4
             )
             merged_enriched = _enrich_chunks(merged_chunks)
+            print("Merged enriched: {}", merged_enriched)
             yield _sse({
                 "type":   "step_done",
                 "step":   "merge",
@@ -198,6 +222,7 @@ def pipeline_event_stream(user_message, conversation_id, user):
                 },
                 "prompt_sent_to_llm": "",
             }
+            print("RAG trace: {}", rag_trace)
 
         except Exception as e:
             print(f"[Stream] RAG error: {e}")
@@ -220,6 +245,7 @@ def pipeline_event_stream(user_message, conversation_id, user):
         user_message, recent_messages, long_term_memory, rag_context,
         is_math, is_word, topic
     )
+    print("\n\nPrompt: {}", prompt)
     if rag_trace:
         rag_trace["prompt_sent_to_llm"] = prompt
 
