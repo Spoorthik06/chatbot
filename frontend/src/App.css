@@ -789,6 +789,23 @@
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   padding: var(--spacing-sm) var(--spacing-md);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+/* Scrollbar — dark theme */
+.step-detail::-webkit-scrollbar {
+  width: 5px;
+}
+.step-detail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.step-detail::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+  border-radius: 999px;
+}
+.step-detail::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
 }
 
 .hypothesis-box {

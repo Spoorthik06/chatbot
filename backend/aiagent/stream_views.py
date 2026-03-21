@@ -249,7 +249,7 @@ def pipeline_event_stream(user_message, conversation_id, user):
     if rag_trace:
         rag_trace["prompt_sent_to_llm"] = prompt
 
-    yield _sse({"type": "step_done", "step": "prompt", "prompt_preview": prompt[:300]})
+    yield _sse({"type": "step_done", "step": "prompt", "prompt_preview": prompt[:4000]})
 
     # ── LLM call ─────────────────────────────────────────────────────
     try:

@@ -268,7 +268,7 @@ function App() {
       {
         id:     'prompt',
         count:  null,
-        detail: trace.prompt_sent_to_llm?.slice(0, 800) || '—',
+        detail: trace.prompt_sent_to_llm || '—',
       },
     ] : [];
 
@@ -278,7 +278,9 @@ function App() {
       const isOpen    = openStep === id;
       const count     = liveData?.count ?? traceData?.count ?? null;
       const detail    = liveData
-        ? liveData.chunks?.map((c, i) => `  [${i+1}] ${c.source}  dist: ${c.distance}`).join('\n')
+        ? id === 'prompt'
+          ? (liveData.prompt_preview || '—')           // prompt step sends prompt_preview, not chunks
+          : liveData.chunks?.map((c, i) => `  [${i+1}] ${c.source}  dist: ${c.distance}`).join('\n') || '—'
         : traceData?.detail || '';
       const hypothesis = liveData?.hypothesis ?? traceData?.hypothesis ?? '';
 
