@@ -20,6 +20,7 @@ class EmbeddingsService:
     
     def embed_text(self, text):
         """Generate embedding for text"""
+        text = " ".join((text or "").split())
         if self.provider == "ollama":
             return self.ollama.generate_embeddings(text)
         elif self.provider == "gemini":
@@ -32,6 +33,7 @@ class EmbeddingsService:
     
     def embed_query(self, query):
         """Generate embedding for search query"""
+        query = " ".join((query or "").split())
         if self.provider == "ollama":
             return self.ollama.generate_embeddings(query)
         elif self.provider == "gemini":
@@ -45,9 +47,15 @@ class EmbeddingsService:
     def embed_batch(self, texts, batch_size=100):
         """Generate embeddings for multiple texts"""
         embeddings = []
+        cache = {}
         
         for i, text in enumerate(texts):
-            embedding = self.embed_text(text)
+            normalized = " ".join((text or "").split())
+            if normalized in cache:
+                embedding = cache[normalized]
+            else:
+                embedding = self.embed_text(normalized)
+                cache[normalized] = embedding
             embeddings.append(embedding)
             
             # Progress indicator

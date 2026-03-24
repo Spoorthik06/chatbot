@@ -2,6 +2,7 @@ import chromadb
 from chromadb.config import Settings
 from django.conf import settings as django_settings
 import os
+import re
 
 
 class VectorStore:
@@ -23,10 +24,17 @@ class VectorStore:
             )
         )
         
+        # Keep embeddings for different providers/models isolated so a model switch
+        # does not break inserts with a dimension mismatch.
+        provider = getattr(django_settings, "EMBEDDING_PROVIDER", "unknown")
+        model = getattr(django_settings, "OLLAMA_MODEL", "default")
+        normalized_model = re.sub(r"[^a-zA-Z0-9]+", "_", str(model)).strip("_").lower()
+        self.collection_name = f"document_chunks_{provider}_{normalized_model}"
+
         # Get or create collection
         self.collection = self.client.get_or_create_collection(
-            name="document_chunks",
-            metadata={"description": "Math document chunks for RAG"}
+            name=self.collection_name,
+            metadata={"description": f"Math document chunks for RAG ({provider}/{model})"}
         )
     
     def add_chunks(self, chunk_ids, embeddings, texts, metadatas):
@@ -139,10 +147,10 @@ class VectorStore:
         Reset the entire collection (careful!)
         """
         try:
-            self.client.delete_collection("document_chunks")
+            self.client.delete_collection(self.collection_name)
             self.collection = self.client.get_or_create_collection(
-                name="document_chunks",
-                metadata={"description": "Math document chunks for RAG"}
+                name=self.collection_name,
+                metadata={"description": self.collection.metadata.get("description", "Math document chunks for RAG")}
             )
             print("Collection reset successfully")
         except Exception as e:

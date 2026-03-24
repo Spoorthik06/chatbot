@@ -227,7 +227,7 @@ function App() {
     standard: { icon: '🔍', label: 'Standard Retrieval',  sublabel: 'Embed query → Search ChromaDB' },
     hyde:     { icon: '💡', label: 'HyDE Retrieval',       sublabel: 'Generate hypothesis → Embed → Search' },
     merge:    { icon: '⚡', label: 'Merge & Re-rank',       sublabel: 'Deduplicate + boost multi-hit chunks' },
-    prompt:   { icon: '📝', label: 'Prompt Built',          sublabel: 'Inject docs + CoT rules → call mistral-7b' },
+    prompt:   { icon: '📝', label: 'Prompt Built',          sublabel: 'Inject docs + CoT rules → call mistral' },
   };
   const STEP_ORDER = ['standard', 'hyde', 'merge', 'prompt'];
 

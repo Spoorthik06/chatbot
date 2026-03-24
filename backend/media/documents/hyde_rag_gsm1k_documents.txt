@@ -1,0 +1,491 @@
+================================================================================
+HYDE RAG DOCUMENT CORPUS — GSM1K Grade School Math (50 Questions)
+Generated for: Ollama Mistral 8B
+Purpose: Hypothetical Document Embeddings (HyDE) for math word problem retrieval
+================================================================================
+
+---
+DOCUMENT 1: ARITHMETIC OPERATIONS ON WHOLE NUMBERS
+---
+To solve problems involving addition, subtraction, multiplication, and division of whole numbers, we follow standard arithmetic rules. When combining quantities, we add them. When finding the difference, we subtract the smaller from the larger. When scaling a quantity by a factor, we multiply. When splitting evenly, we divide.
+
+Example worked solution:
+Problem: A baker made 48 cookies and sold 17. How many remain?
+Step 1: Identify the starting quantity → 48 cookies
+Step 2: Subtract what was removed → 48 - 17 = 31 cookies
+Answer: 31
+
+Example worked solution:
+Problem: A store sells 6 boxes of apples. Each box contains 12 apples. How many apples total?
+Step 1: Identify the multiplier → 6 boxes
+Step 2: Identify the unit quantity → 12 apples per box
+Step 3: Multiply → 6 × 12 = 72
+Answer: 72
+
+Key formula: Total = Rate × Count
+
+---
+DOCUMENT 2: MULTI-STEP WORD PROBLEMS
+---
+Many grade-school math problems require multiple steps. The standard approach is:
+1. Read the problem and identify all given values.
+2. Determine what the final question is asking.
+3. Break the solution into sub-steps, solving each one before proceeding.
+4. Keep track of units at every step.
+5. State the final answer clearly.
+
+Example worked solution:
+Problem: John earns $15 per hour. He worked 8 hours on Monday and 5 hours on Tuesday. How much did he earn in total?
+Step 1: Earnings on Monday = 15 × 8 = $120
+Step 2: Earnings on Tuesday = 15 × 5 = $75
+Step 3: Total = 120 + 75 = $195
+Answer: $195
+
+Example worked solution:
+Problem: A school has 4 classrooms. Each classroom has 3 rows of desks. Each row has 7 desks. How many desks total?
+Step 1: Desks per classroom = 3 × 7 = 21
+Step 2: Total desks = 4 × 21 = 84
+Answer: 84
+
+---
+DOCUMENT 3: MONEY AND COST PROBLEMS
+---
+Money problems involve prices, totals, change, discounts, and budgets.
+
+Key formulas:
+- Total cost = Price per unit × Number of units
+- Change received = Amount paid − Total cost
+- Total savings = Original price − Discounted price
+- Discount amount = Original price × (Discount % / 100)
+- Discounted price = Original price × (1 − Discount % / 100)
+
+Example worked solution:
+Problem: Sarah buys 3 notebooks at $2.50 each and a pen for $1.20. She pays with a $10 bill. How much change does she get?
+Step 1: Cost of notebooks = 3 × 2.50 = $7.50
+Step 2: Total cost = 7.50 + 1.20 = $8.70
+Step 3: Change = 10.00 − 8.70 = $1.30
+Answer: $1.30
+
+Example worked solution:
+Problem: A jacket costs $80. It is on sale for 25% off. What is the sale price?
+Step 1: Discount amount = 80 × 0.25 = $20
+Step 2: Sale price = 80 − 20 = $60
+Answer: $60
+
+---
+DOCUMENT 4: RATE, TIME, AND DISTANCE PROBLEMS
+---
+Rate problems involve the relationship: Distance = Rate × Time (D = R × T)
+Rearranged: Rate = Distance / Time | Time = Distance / Rate
+
+Key rules:
+- When two people travel toward each other, their closing rate = sum of their speeds.
+- When two people travel in the same direction, the relative rate = difference of speeds.
+- Always convert units consistently (miles vs. km, hours vs. minutes).
+
+Example worked solution:
+Problem: A car travels at 60 mph. How far does it travel in 2.5 hours?
+Step 1: D = R × T = 60 × 2.5 = 150 miles
+Answer: 150 miles
+
+Example worked solution:
+Problem: Maria walks 12 miles at a pace of 3 miles per hour. How long does the walk take?
+Step 1: T = D / R = 12 / 3 = 4 hours
+Answer: 4 hours
+
+Example worked solution:
+Problem: Tom runs at 6 mph and Lisa runs at 4 mph in the same direction. Tom has a 1-hour head start. When does Lisa catch Tom?
+Step 1: Distance Tom covers in head start = 6 × 1 = 6 miles
+Step 2: Closing speed = 6 − 4 = 2 mph
+Step 3: Time to close gap = 6 / 2 = 3 hours after Lisa starts
+Answer: 3 hours after Lisa starts
+
+---
+DOCUMENT 5: PERCENTAGES AND FRACTIONS
+---
+Percentages express a ratio out of 100. Fractions express a part of a whole.
+
+Key conversions:
+- Percent to decimal: divide by 100 (e.g., 35% = 0.35)
+- Decimal to percent: multiply by 100
+- Fraction to percent: (numerator / denominator) × 100
+- Finding X% of Y: (X / 100) × Y
+
+Example worked solution:
+Problem: A class has 40 students. 60% passed the exam. How many students passed?
+Step 1: 60% of 40 = (60/100) × 40 = 0.60 × 40 = 24
+Answer: 24 students
+
+Example worked solution:
+Problem: A price increased from $50 to $65. What is the percentage increase?
+Step 1: Increase = 65 − 50 = $15
+Step 2: % increase = (15 / 50) × 100 = 30%
+Answer: 30%
+
+Example worked solution:
+Problem: 3/5 of the 200 students in a school play sports. How many play sports?
+Step 1: (3/5) × 200 = 120
+Answer: 120 students
+
+---
+DOCUMENT 6: RATIO AND PROPORTION PROBLEMS
+---
+A ratio compares two quantities. A proportion states that two ratios are equal.
+
+Key approach:
+- Set up ratio as a fraction: a : b = a/b
+- Use cross-multiplication to solve proportions: a/b = c/d → a × d = b × c
+- Scaling: if the ratio of A to B is m:n, then A = (m/(m+n)) × Total
+
+Example worked solution:
+Problem: The ratio of boys to girls in a class is 3:2. There are 30 students total. How many boys are there?
+Step 1: Total parts = 3 + 2 = 5
+Step 2: Boys = (3/5) × 30 = 18
+Answer: 18 boys
+
+Example worked solution:
+Problem: A recipe uses 2 cups of flour for 3 cups of sugar. How much flour is needed for 9 cups of sugar?
+Step 1: Set up proportion: 2/3 = x/9
+Step 2: x = (2 × 9) / 3 = 6
+Answer: 6 cups of flour
+
+---
+DOCUMENT 7: WORK AND PRODUCTIVITY PROBLEMS
+---
+Work problems involve people or machines completing tasks at different rates.
+
+Key formula:
+- Work Rate = 1 / Time to complete job alone
+- Combined rate = Rate1 + Rate2 + ...
+- Time together = 1 / (Combined rate)
+
+Example worked solution:
+Problem: Alice can paint a fence in 6 hours. Bob can paint the same fence in 3 hours. How long if they work together?
+Step 1: Alice's rate = 1/6 fence per hour
+Step 2: Bob's rate = 1/3 fence per hour
+Step 3: Combined rate = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2
+Step 4: Time = 1 / (1/2) = 2 hours
+Answer: 2 hours
+
+Example worked solution:
+Problem: A factory produces 240 items in 8 hours. How many items does it produce in 5 hours?
+Step 1: Rate = 240/8 = 30 items per hour
+Step 2: In 5 hours = 30 × 5 = 150 items
+Answer: 150 items
+
+---
+DOCUMENT 8: AGE PROBLEMS
+---
+Age problems compare ages at different points in time.
+
+Key strategies:
+- Let current age = x (or a variable)
+- "In n years" means add n to current age
+- "n years ago" means subtract n from current age
+- Set up an equation and solve
+
+Example worked solution:
+Problem: Sam is 3 times as old as his son. In 10 years, Sam will be twice his son's age. How old is Sam now?
+Step 1: Let son's age = x; Sam's age = 3x
+Step 2: In 10 years: 3x + 10 = 2(x + 10)
+Step 3: 3x + 10 = 2x + 20
+Step 4: x = 10 (son's age); Sam = 3 × 10 = 30
+Answer: Sam is 30 years old
+
+Example worked solution:
+Problem: Emma is 8 years old. Her mother is 4 times her age. How old will Emma's mother be when Emma is 18?
+Step 1: Mother's current age = 4 × 8 = 32
+Step 2: In 10 years (when Emma is 18): 32 + 10 = 42
+Answer: 42 years old
+
+---
+DOCUMENT 9: GEOMETRY — AREA, PERIMETER, VOLUME
+---
+Common geometry formulas for word problems:
+
+Rectangles:
+- Area = length × width
+- Perimeter = 2 × (length + width)
+
+Squares:
+- Area = side²
+- Perimeter = 4 × side
+
+Triangles:
+- Area = (1/2) × base × height
+
+Circles:
+- Area = π × r²  (π ≈ 3.14)
+- Circumference = 2 × π × r
+
+Rectangular Boxes (3D):
+- Volume = length × width × height
+- Surface Area = 2(lw + lh + wh)
+
+Example worked solution:
+Problem: A rectangular garden is 15 m long and 8 m wide. What is its area and perimeter?
+Step 1: Area = 15 × 8 = 120 m²
+Step 2: Perimeter = 2 × (15 + 8) = 2 × 23 = 46 m
+Answer: Area = 120 m², Perimeter = 46 m
+
+Example worked solution:
+Problem: A box is 4 cm long, 3 cm wide, and 5 cm tall. What is its volume?
+Step 1: Volume = 4 × 3 × 5 = 60 cm³
+Answer: 60 cm³
+
+---
+DOCUMENT 10: SEQUENCE AND PATTERN PROBLEMS
+---
+Number sequence problems ask you to find missing terms or sums based on a rule.
+
+Arithmetic sequences:
+- Each term differs by a constant d (common difference)
+- nth term = a + (n−1)d
+- Sum of n terms = n/2 × (first term + last term)
+
+Geometric sequences:
+- Each term is multiplied by a constant r (common ratio)
+- nth term = a × r^(n−1)
+
+Example worked solution:
+Problem: A pattern starts at 5 and increases by 3 each time. What is the 8th term?
+Step 1: a = 5, d = 3, n = 8
+Step 2: 8th term = 5 + (8−1) × 3 = 5 + 21 = 26
+Answer: 26
+
+Example worked solution:
+Problem: Maria saves $10 in week 1, $20 in week 2, $40 in week 3. If the pattern continues, how much does she save in week 5?
+Step 1: This is geometric with r = 2
+Step 2: Week 5 = 10 × 2^(5−1) = 10 × 16 = $160
+Answer: $160
+
+---
+DOCUMENT 11: MIXTURE AND SHARING PROBLEMS
+---
+These problems involve combining or distributing quantities.
+
+Example worked solution:
+Problem: A 60-liter tank contains 40% juice and the rest water. How many liters of juice are there?
+Step 1: Juice = 40% × 60 = 0.40 × 60 = 24 liters
+Answer: 24 liters
+
+Example worked solution:
+Problem: Three friends share $120. A gets twice as much as B. C gets $20. How much does B get?
+Step 1: Total: 2B + B + 20 = 120 → 3B = 100 → B = 100/3 ≈ 33.33
+Actually: A + B + C = 120, A = 2B, C = 20
+Step 2: 2B + B + 20 = 120 → 3B = 100 → B = 33.33
+Answer: B gets approximately $33.33
+
+---
+DOCUMENT 12: UNIT CONVERSION AND MEASUREMENT
+---
+Common conversions:
+- 1 km = 1000 m = 100,000 cm
+- 1 hour = 60 minutes = 3600 seconds
+- 1 kg = 1000 g
+- 1 liter = 1000 ml
+- 1 foot = 12 inches; 1 yard = 3 feet; 1 mile = 5280 feet
+- 1 pound = 16 ounces
+
+Strategy: Multiply or divide by the conversion factor, keeping track of which unit cancels.
+
+Example worked solution:
+Problem: A pool holds 5000 liters. How many milliliters is that?
+Step 1: 5000 L × 1000 ml/L = 5,000,000 ml
+Answer: 5,000,000 ml
+
+Example worked solution:
+Problem: A runner completes 3 km in 15 minutes. What is her speed in meters per minute?
+Step 1: 3 km = 3000 m
+Step 2: Speed = 3000 m / 15 min = 200 m/min
+Answer: 200 m/min
+
+---
+DOCUMENT 13: SIMPLE INTEREST AND INVESTMENT PROBLEMS
+---
+Simple interest formula: I = P × R × T
+where P = principal, R = annual rate (decimal), T = time in years.
+
+Total amount = P + I = P(1 + RT)
+
+Compound interest: A = P(1 + r/n)^(nt)
+where n = compounding periods per year.
+
+Example worked solution:
+Problem: Jake invests $500 at 4% simple interest per year for 3 years. How much interest does he earn?
+Step 1: I = 500 × 0.04 × 3 = $60
+Answer: $60 interest; total = $560
+
+---
+DOCUMENT 14: PROBABILITY AND COUNTING
+---
+Basic probability: P(event) = favorable outcomes / total outcomes
+0 ≤ P ≤ 1; P(certain) = 1; P(impossible) = 0
+
+Counting rules:
+- Fundamental counting principle: m × n choices for two independent steps
+- Permutations (order matters): P(n,r) = n! / (n−r)!
+- Combinations (order doesn't matter): C(n,r) = n! / (r! × (n−r)!)
+
+Example worked solution:
+Problem: A bag has 4 red, 3 blue, and 2 green marbles. What is the probability of picking a blue marble?
+Step 1: Total marbles = 4 + 3 + 2 = 9
+Step 2: P(blue) = 3/9 = 1/3
+Answer: 1/3
+
+---
+DOCUMENT 15: AVERAGE (MEAN), MEDIAN, AND MODE
+---
+Mean = sum of all values / number of values
+Median = middle value when sorted
+Mode = most frequently occurring value
+
+Weighted average = (w1×v1 + w2×v2 + ...) / (w1 + w2 + ...)
+
+Example worked solution:
+Problem: Five students scored 72, 85, 90, 68, and 75 on a test. What is the average score?
+Step 1: Sum = 72 + 85 + 90 + 68 + 75 = 390
+Step 2: Mean = 390 / 5 = 78
+Answer: 78
+
+Example worked solution:
+Problem: The average of 4 numbers is 20. Three of the numbers are 18, 22, and 16. What is the fourth?
+Step 1: Sum needed = 20 × 4 = 80
+Step 2: Sum of known 3 = 18 + 22 + 16 = 56
+Step 3: Fourth number = 80 − 56 = 24
+Answer: 24
+
+---
+DOCUMENT 16: WORD PROBLEM TEMPLATES — PEOPLE AND JOBS
+---
+These are narrative-style problems about people doing tasks, earning money, or sharing things.
+
+Template: "X earns $Y per hour. He/she works Z hours. How much total?"
+Solution: Total = Y × Z
+
+Template: "X has A items. Y has B more/fewer items. How many does Y have?"
+Solution: If "more": Y = A + B; if "fewer": Y = A − B
+
+Template: "Group of N people share M items equally. How many per person?"
+Solution: Per person = M / N; check if it divides evenly.
+
+Template: "X completes a task in A days. Y completes it in B days. Working together?"
+Solution: Combined daily rate = 1/A + 1/B; Days together = 1 / (1/A + 1/B)
+
+Example worked solution:
+Problem: 8 workers can build a wall in 6 days. How many days would 12 workers take?
+Step 1: Total worker-days = 8 × 6 = 48
+Step 2: Days for 12 workers = 48 / 12 = 4 days
+Answer: 4 days
+
+---
+DOCUMENT 17: BUYING AND SELLING — PROFIT AND LOSS
+---
+Profit = Selling Price − Cost Price
+Loss = Cost Price − Selling Price
+Profit % = (Profit / Cost Price) × 100
+Loss % = (Loss / Cost Price) × 100
+Selling Price = Cost Price × (1 + Profit%/100)
+
+Example worked solution:
+Problem: A trader buys a bicycle for $200 and sells it for $250. What is the profit percentage?
+Step 1: Profit = 250 − 200 = $50
+Step 2: Profit % = (50 / 200) × 100 = 25%
+Answer: 25%
+
+---
+DOCUMENT 18: PROBLEM SOLVING HEURISTICS FOR MATH WORD PROBLEMS
+---
+Step-by-step guide for solving any word problem:
+
+1. UNDERSTAND: Read carefully. Identify what is given and what is asked.
+2. PLAN: Choose a strategy (direct formula, equation, ratio, etc.)
+3. EXECUTE: Perform calculations step by step.
+4. VERIFY: Check that the answer makes sense (units, magnitude).
+
+Common strategies:
+- Draw a diagram for geometry/distance problems
+- Make a table for rate/time problems
+- Use variables for unknown quantities
+- Work backwards from the desired answer
+- Break complex problems into smaller sub-problems
+
+Checking your work:
+- Plug answer back into original problem
+- Estimate to verify order of magnitude
+- Ensure units are consistent throughout
+
+---
+DOCUMENT 19: FRACTION OPERATIONS
+---
+Adding fractions: a/b + c/d = (ad + bc) / bd (find common denominator first)
+Subtracting fractions: a/b − c/d = (ad − bc) / bd
+Multiplying fractions: (a/b) × (c/d) = ac / bd
+Dividing fractions: (a/b) ÷ (c/d) = (a/b) × (d/c) = ad / bc
+
+Mixed numbers: Convert to improper fraction first: a b/c = (a×c + b)/c
+
+Example worked solution:
+Problem: A recipe needs 2/3 cup of oil. If you make 4 batches, how much oil in total?
+Step 1: Total = (2/3) × 4 = 8/3 = 2 2/3 cups
+Answer: 2⅔ cups
+
+---
+DOCUMENT 20: NUMBER THEORY — ODD/EVEN, MULTIPLES, FACTORS
+---
+Even number: divisible by 2 (0, 2, 4, 6, ...)
+Odd number: not divisible by 2 (1, 3, 5, 7, ...)
+Multiple of n: n, 2n, 3n, 4n, ...
+LCM (Least Common Multiple): smallest number divisible by both
+GCD/HCF (Greatest Common Factor): largest number that divides both
+
+Example worked solution:
+Problem: Bells at two towers ring every 4 minutes and 6 minutes respectively. If they ring together at 12:00, when will they next ring together?
+Step 1: LCM(4, 6) = 12 minutes
+Answer: 12:12 PM
+
+================================================================================
+SUMMARY FORMULA SHEET (For Quick Retrieval)
+================================================================================
+
+BASIC ARITHMETIC:
+  Total = Quantity × Unit value
+  Remainder = Total − Used
+
+PERCENTAGE:
+  X% of Y = (X/100) × Y
+  % change = (change / original) × 100
+
+RATE / SPEED:
+  Distance = Speed × Time
+  Speed = Distance / Time
+  Time = Distance / Speed
+
+AREA / PERIMETER:
+  Rectangle: A = l×w, P = 2(l+w)
+  Circle: A = πr², C = 2πr
+  Triangle: A = ½bh
+
+INTEREST:
+  Simple: I = PRT
+  Total = P(1 + RT)
+
+AVERAGE:
+  Mean = Sum / Count
+  Missing value = (Target mean × Count) − Sum of known values
+
+WORK:
+  Combined rate = 1/t₁ + 1/t₂
+  Time together = 1 / (combined rate)
+
+RATIO / PROPORTION:
+  Share = (part / total_parts) × whole
+  Cross multiply: a/b = c/d → ad = bc
+
+PROFIT/LOSS:
+  Profit = SP − CP
+  Profit% = (Profit/CP) × 100
+
+================================================================================
+END OF HYDE RAG DOCUMENT CORPUS
+================================================================================

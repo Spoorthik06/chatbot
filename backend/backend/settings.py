@@ -159,7 +159,7 @@ LLM_PROVIDER = env("LLM_PROVIDER", default="ollama")
 EMBEDDING_PROVIDER = env("EMBEDDING_PROVIDER", default="ollama")
 
 # Ollama settings
-OLLAMA_MODEL = "qwen2.5:7b"
+OLLAMA_MODEL = env("OLLAMA_MODEL", default="mistral")
 
 
 

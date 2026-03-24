@@ -49,6 +49,7 @@ class MetadataExtractor:
         text_lower = text.lower()
         
         topics = {
+            'arithmetic': ['total', 'altogether', 'how many', 'how much', 'price', 'cost', 'dollars', 'cents', 'hours', 'minutes', 'days', 'weeks', 'percent', 'times as many'],
             'calculus': ['derivative', 'integral', 'limit', 'differential', 'continuity'],
             'algebra': ['equation', 'polynomial', 'matrix', 'vector', 'linear'],
             'geometry': ['angle', 'triangle', 'circle', 'line', 'point', 'theorem'],
@@ -74,7 +75,13 @@ class MetadataExtractor:
         """
         text_lower = text.lower()
         
-        if any(word in text_lower for word in ['theorem', 'lemma', 'corollary', 'proposition']):
+        if any(word in text_lower for word in ['question', 'problem']) and any(word in text_lower for word in ['answer', 'solution', 'step']):
+            return 'question_answer'
+        elif any(word in text_lower for word in ['question', 'problem']):
+            return 'question'
+        elif any(word in text_lower for word in ['answer', 'solution']):
+            return 'solution'
+        elif any(word in text_lower for word in ['theorem', 'lemma', 'corollary', 'proposition']):
             return 'theorem'
         elif 'definition' in text_lower:
             return 'definition'

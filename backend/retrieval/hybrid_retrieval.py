@@ -84,26 +84,26 @@ class HybridRetrieval:
         qtype = qmeta["query_type"]
         print(f"[Retrieval] math={qmeta['is_math']} word_problem={qmeta['is_word_problem']} topic={topic} type={qtype}")
 
-        # Step 1 — Standard retrieval
-        print("[Retrieval] Step 1: Standard retrieval…")
+        # Step 1 - Standard retrieval
+        print("[Retrieval] Step 1: Standard retrieval...")
         standard_chunks = self._standard_retrieve(query, n_results)
-        print(f"[Retrieval]   → {len(standard_chunks)} chunks")
+        print(f"[Retrieval]   -> {len(standard_chunks)} chunks")
 
-        # Step 2 — HyDE retrieval
+        # Step 2 - HyDE retrieval
         hypothesis = query  # fallback if hyde disabled
         hyde_chunks: list[dict] = []
         if use_hyde:
-            print("[Retrieval] Step 2: Generating HyDE hypothesis…")
+            print("[Retrieval] Step 2: Generating HyDE hypothesis...")
             hypothesis = self.hyde_gen.generate_hypothetical_answer(query, topic, qtype)
-            print(f"[Retrieval]   Hypothesis: {hypothesis[:80]}…")
+            print(f"[Retrieval]   Hypothesis: {hypothesis[:80]}...")
             hyde_chunks = self._hyde_retrieve(hypothesis, n_results)
-            print(f"[Retrieval]   → {len(hyde_chunks)} chunks")
+            print(f"[Retrieval]   -> {len(hyde_chunks)} chunks")
 
-        # Step 3 — Merge + Rerank
+        # Step 3 - Merge + Rerank
         all_chunks = standard_chunks + hyde_chunks
-        print(f"[Retrieval] Step 3: Merge/rerank {len(all_chunks)} candidates…")
+        print(f"[Retrieval] Step 3: Merge/rerank {len(all_chunks)} candidates...")
         final = self._merge_and_rerank(all_chunks, n_results)
-        print(f"[Retrieval]   → {len(final)} final chunks returned")
+        print(f"[Retrieval]   -> {len(final)} final chunks returned")
 
         # Build partial trace (matches gsm8k_rag_response.json shape)
         trace = {

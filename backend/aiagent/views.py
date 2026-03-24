@@ -157,7 +157,7 @@ class ChatAPIView(APIView):
 
         if has_docs:
             try:
-                print("[Chat] Running HyDE hybrid retrieval…")
+                print("[Chat] Running HyDE hybrid retrieval...")
                 retriever = HybridRetrieval()
                 # retrieve_with_trace returns (enriched_chunks, trace_dict)
                 chunks, rag_trace = retriever.retrieve_with_trace(
@@ -170,7 +170,7 @@ class ChatAPIView(APIView):
             except Exception as e:
                 print(f"[Chat] RAG error (skipping): {e}")
         else:
-            print("[Chat] No processed documents — RAG skipped")
+            print("[Chat] No processed documents - RAG skipped")
 
         # 7. Build prompt
         prompt = _build_prompt(

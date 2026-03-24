@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from retrieval.vector_store import VectorStore
-from retrieval.embeddings import GeminiEmbeddings
+from retrieval.embeddings import EmbeddingsService
 
 
 class VectorSearchAPIView(APIView):
@@ -13,7 +13,7 @@ class VectorSearchAPIView(APIView):
     
     def post(self, request):
         query = request.data.get('query')
-        n_results = request.data.get('n_results', 5)
+        n_results = int(request.data.get('n_results', 5))
         
         if not query:
             return Response(
@@ -23,7 +23,7 @@ class VectorSearchAPIView(APIView):
         
         try:
             # Generate query embedding
-            embeddings = GeminiEmbeddings()
+            embeddings = EmbeddingsService()
             query_embedding = embeddings.embed_query(query)
             
             # Search vector store
@@ -69,7 +69,7 @@ class VectorStoreStatsAPIView(APIView):
             return Response(
                 {
                     'total_chunks': total_chunks,
-                    'collection_name': 'document_chunks',
+                    'collection_name': vector_store.collection_name,
                     'status': 'active'
                 },
                 status=status.HTTP_200_OK

@@ -4,6 +4,8 @@ Selects the right prompt template based on query type so the
 hypothetical answer closely matches the vocabulary of academic documents.
 """
 
+import re
+
 from aiagent.ollama_service import OllamaService
 from django.conf import settings
 
@@ -17,6 +19,7 @@ except Exception:
 _WORD_PROBLEM_PROMPT = """\
 You are a mathematics tutor. Write a concise worked solution to the problem below.
 Show each step on its own line. State the final numeric answer clearly.
+Ignore multiple-choice option labels and solve the problem directly.
 
 Problem: {query}
 
@@ -34,6 +37,7 @@ Proof outline:"""
 _COMPUTATION_PROMPT = """\
 You are a mathematics tutor writing a worked example.
 Show the method name first, then each calculation step on its own line. State the final answer.
+Ignore multiple-choice option labels and solve the problem directly.
 
 Question: {query}
 
@@ -71,6 +75,7 @@ class HyDEGenerator:
 
     def __init__(self):
         self._llm = None
+        self.last_hypothesis = ""
 
     @property
     def llm(self):
@@ -87,12 +92,15 @@ class HyDEGenerator:
     def generate_hypothetical_answer(
         self, query: str, topic: str = "general", query_type: str = "general"
     ) -> str:
-        prompt = self._pick_prompt(query, topic, query_type)
+        cleaned_query = self._strip_answer_choices(query)
+        prompt = self._pick_prompt(cleaned_query, topic, query_type)
         try:
-            answer = self.llm.get_response(prompt).strip()
-            return answer if answer else query
+            answer = self._clean_hypothesis(self.llm.get_response(prompt))
+            self.last_hypothesis = answer if answer else cleaned_query
+            return self.last_hypothesis
         except Exception as e:
             print(f"[HyDE] Error: {e}")
+            self.last_hypothesis = cleaned_query
             return query
 
     def _pick_prompt(self, query: str, topic: str, query_type: str) -> str:
@@ -108,3 +116,22 @@ class HyDEGenerator:
             return _MATH_PROMPT.format(query=query, topic=topic)
         else:
             return _GENERAL_PROMPT.format(query=query)
+
+    def _strip_answer_choices(self, query: str) -> str:
+        """Remove trailing multiple-choice options that often add retrieval noise."""
+        stripped = re.sub(r"(?is)\boptions?\b\s*:.*$", "", query).strip()
+        return stripped or query
+
+    def _clean_hypothesis(self, text: str) -> str:
+        text = text.strip()
+        if not text:
+            return ""
+
+        cleaned_lines = [line.strip() for line in text.splitlines() if line.strip()]
+        cleaned = "\n".join(cleaned_lines)
+
+        max_chars = 1200
+        if len(cleaned) > max_chars:
+            cleaned = cleaned[:max_chars].rsplit(" ", 1)[0].strip()
+
+        return cleaned

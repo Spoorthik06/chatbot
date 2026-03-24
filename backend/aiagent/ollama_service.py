@@ -3,7 +3,7 @@ import ollama
 
 class OllamaService:
 
-    def __init__(self, model="qwen2.5:7b"):
+    def __init__(self, model="mistral"):
         self.model = model
 
     def get_response(self, prompt: str) -> str:

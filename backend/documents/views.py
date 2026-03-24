@@ -9,6 +9,7 @@ import os
 from .models import Document, DocumentChunk
 from .serializers import DocumentSerializer
 from .parsers import DocumentParser
+from retrieval.vector_store import VectorStore
 
 
 class DocumentUploadAPIView(APIView):
@@ -33,11 +34,11 @@ class DocumentUploadAPIView(APIView):
         file_extension = os.path.splitext(file.name)[1].lower()
         if file_extension == '.pdf':
             file_type = 'pdf'
-        elif file_extension == '.txt':
+        elif file_extension in ['.txt', '.md']:
             file_type = 'txt'
         else:
             return Response(
-                {"error": "Unsupported file type. Only PDF and TXT files are allowed."},
+                {"error": "Unsupported file type. Only PDF, TXT, and Markdown files are allowed."},
                 status=status.HTTP_400_BAD_REQUEST
             )
         
@@ -102,9 +103,11 @@ class DocumentDeleteAPIView(APIView):
         
         document = get_object_or_404(Document, id=document_id, user=user)
         
-        # Delete associated chunks (will be handled in Phase 3)
-        # For now, just delete the document
         chunk_count = document.chunks.count()
+        
+        # Remove vectors from ChromaDB before deleting relational records.
+        if chunk_count:
+            VectorStore().delete_document_chunks(document.id)
         
         # Delete file from filesystem
         if document.file:
