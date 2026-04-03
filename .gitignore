@@ -1,4 +1,4 @@
-*.pyc
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -20,37 +20,46 @@ wheels/
 .installed.cfg
 *.egg
 
-# Virtual environment
+# Virtual environments
 venv/
 ENV/
 env/
+
+# Environment variables
+.env
+.env.local
 
 # Django
 *.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+
+# File storage
+media/
+!media/.gitkeep
 media/documents/*
 !media/documents/.gitkeep
 
-# ChromaDB
-#chroma_db/
-
-# Environment variables
-.env
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# AI / Backend specific
+chroma_db/
+backend/chroma_db/
+backend/documents/
+.codex-logs/
 
 # Node
 node_modules/
 dist/
 .vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# OS
+# OS / IDE
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
